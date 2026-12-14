@@ -12,10 +12,23 @@ export default function TaskItem({ task, projectName, projectId, onToggle, onDel
         />
         <span className="custom-checkbox" aria-hidden="true" />
       </label>
+
       <div className="task-copy">
         <span className="task-title">{task.title}</span>
+
         <div className="task-meta">
           <span className="category-pill">{task.category}</span>
+
+          <span className={`priority-pill priority-${(task.priority || "Medium").toLowerCase()}`}>
+            {task.priority || "Medium"} Priority
+          </span>
+
+          {task.dueDate && (
+            <span className="task-due-date">
+              Due: {new Date(task.dueDate).toLocaleDateString()}
+            </span>
+          )}
+
           {projectName && projectId && (
             <Link className="task-project-link" to={`/projects/${projectId}`}>
               {projectName}
@@ -23,6 +36,7 @@ export default function TaskItem({ task, projectName, projectId, onToggle, onDel
           )}
         </div>
       </div>
+
       {onDelete && (
         <button
           className="icon-button danger-icon"
@@ -36,3 +50,4 @@ export default function TaskItem({ task, projectName, projectId, onToggle, onDel
     </div>
   );
 }
+```
