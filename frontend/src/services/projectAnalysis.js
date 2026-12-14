@@ -1,30 +1,20 @@
-function buildRequirements(form) {
-  const featureRequirements = [...form.features, ...form.customFeatures].map(
-    (feature) => `Define the scope and acceptance criteria for ${feature}.`,
-  );
-  const ideaRequirement = form.idea.trim()
-    ? `Clarify the primary users and key outcome described in: “${form.idea.trim()}”`
-    : "Clarify the primary users and the core outcome of this project.";
-
-  return featureRequirements.length
-    ? [ideaRequirement, ...featureRequirements]
-    : [ideaRequirement, "Break the project's core capabilities into clear requirements."];
-}
+import { aiApi } from "./api";
 
 export async function analyzeProject(form) {
-  await new Promise((resolve) => window.setTimeout(resolve, 900));
+  const { data } = await aiApi.analyzeProject({
+    idea: form.idea,
+    name: form.name,
+    projectType: form.projectType,
+    frontend: form.frontend,
+    backend: form.backend,
+    database: form.database,
+    features: form.features,
+    customFeatures: form.customFeatures,
+  });
 
-  return {
-    requirements: buildRequirements(form),
-    stack: [
-      ["Frontend", form.frontend],
-      ["Backend", form.backend],
-      ["Database", form.database],
-    ],
-    architecture: {
-      frontend: form.frontend || "Not selected",
-      backend: form.backend || (form.projectType === "API / Backend" ? "API service" : "Not selected"),
-      database: form.database || "Not selected",
-    },
-  };
+  if (!data?.success || !data.analysis) {
+    throw new Error(data?.message || "The AI analysis could not be completed.");
+  }
+
+  return data.analysis;
 }

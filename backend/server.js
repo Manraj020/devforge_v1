@@ -1,4 +1,10 @@
 const path = require("path");
+
+// Load environment variables BEFORE importing routes and services
+require("dotenv").config({
+    path: path.resolve(__dirname, "../.env")
+});
+
 const express = require("express");
 const connectDB = require("./config/db");
 const projectRoutes = require("./routes/projectRoutes");
@@ -7,8 +13,9 @@ const taskRoutes = require("./routes/taskRoutes");
 const cors = require("cors");
 const errorMiddleware = require("./middleware/errorMiddleware");
 const uploadRoutes = require("./routes/uploadRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 // The existing .env is in the project root, one folder above backend.
-require("dotenv").config({ path: path.resolve(__dirname, "../.env") });
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -19,6 +26,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/upload", uploadRoutes);
+app.use("/api/ai", aiRoutes);
 
 const uploadsDirectory = path.resolve(__dirname, "uploads");
 const inlineFileExtensions = new Set([".png", ".jpg", ".jpeg", ".gif", ".webp"]);

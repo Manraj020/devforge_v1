@@ -134,6 +134,7 @@ export default function CreateProject() {
         backend: form.backend ? [form.backend] : [],
         database: form.database ? [form.database] : [],
         features: selectedFeatures,
+        analysis,
       });
 
       const taskResults = await Promise.allSettled(
@@ -264,7 +265,7 @@ export default function CreateProject() {
             </div>
           )}
         </div>
-        <p className="wizard-footnote"><span aria-hidden="true">✧</span> Analysis is a local preview only. No AI service is connected yet.</p>
+        <p className="wizard-footnote"><span aria-hidden="true">✧</span> Your project brief is analyzed securely by the configured Azure AI deployment.</p>
       </div>
     </>
   );

@@ -10,7 +10,8 @@ const createProject = async (req, res) => {
             frontend,
             backend,
             database,
-            features
+            features,
+            analysis
         } = req.body;
 
         const project = await Project.create({
@@ -21,6 +22,7 @@ const createProject = async (req, res) => {
             backend,
             database,
             features,
+            analysis: analysis && typeof analysis === "object" ? analysis : null,
             owner: req.user.userId
         });
 

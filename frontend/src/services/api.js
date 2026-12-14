@@ -35,6 +35,10 @@ export const taskApi = {
   remove: (id) => api.delete(`/tasks/${id}`),
 };
 
+export const aiApi = {
+  analyzeProject: (projectDetails) => api.post("/ai/analyze-project", projectDetails),
+};
+
 export const assetApi = {
   upload: (projectId, file, onUploadProgress) => {
     const formData = new FormData();

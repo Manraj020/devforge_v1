@@ -43,6 +43,7 @@ export default function App() {
           <Route path="/projects" element={<Projects />} />
           <Route path="/projects/new" element={<CreateProject />} />
           <Route path="/projects/:id" element={<ProjectDetails />} />
+          <Route path="/projects/:id/:section" element={<ProjectDetails />} />
           <Route path="/tasks" element={<Navigate to="/projects" replace />} />
           <Route path="/settings" element={<Settings />} />
         </Route>

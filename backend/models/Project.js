@@ -82,6 +82,12 @@ const projectSchema = new mongoose.Schema(
             default: []
         },
 
+        // Store the Azure AI project analysis so it remains available on the project page.
+        analysis: {
+            type: mongoose.Schema.Types.Mixed,
+            default: null
+        },
+
         assets: {
             type: [assetSchema],
             default: []
