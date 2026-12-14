@@ -1,6 +1,19 @@
+
 import { Link } from "react-router-dom";
 
-export default function TaskItem({ task, projectName, projectId, onToggle, onDelete }) {
+export default function TaskItem({
+  task,
+  projectName,
+  projectId,
+  onToggle,
+  onDelete,
+}) {
+  const isOverdue =
+    task.dueDate &&
+    !task.completed &&
+    new Date(task.dueDate).setHours(0, 0, 0, 0) <
+      new Date().setHours(0, 0, 0, 0);
+
   return (
     <div className={`task-row${task.completed ? " task-completed" : ""}`}>
       <label className="task-check">
@@ -24,8 +37,9 @@ export default function TaskItem({ task, projectName, projectId, onToggle, onDel
           </span>
 
           {task.dueDate && (
-            <span className="task-due-date">
-              Due: {new Date(task.dueDate).toLocaleDateString()}
+            <span className={isOverdue ? "task-overdue" : "task-due-date"}>
+              {isOverdue ? "Overdue: " : "Due: "}
+              {new Date(task.dueDate).toLocaleDateString()}
             </span>
           )}
 
@@ -50,4 +64,3 @@ export default function TaskItem({ task, projectName, projectId, onToggle, onDel
     </div>
   );
 }
-```
