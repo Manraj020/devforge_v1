@@ -101,6 +101,18 @@ export default function Tasks() {
     ? Math.round((completedCount / tasks.length) * 100)
     : 0;
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const overdueCount = tasks.filter((task) => {
+    if (task.completed || !task.dueDate) return false;
+
+    const dueDate = new Date(task.dueDate);
+    dueDate.setHours(0, 0, 0, 0);
+
+    return dueDate < today;
+  }).length;
+
   // Search, filtering and sorting
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -147,7 +159,6 @@ export default function Tasks() {
 
   return (
     <>
-      {/* Page Heading */}
       <section className="page-heading-row">
         <div>
           <p className="eyebrow">YOUR WORK QUEUE</p>
@@ -195,6 +206,13 @@ export default function Tasks() {
           </div>
           <strong>{loading ? "—" : `${completionRate}%`}</strong>
         </article>
+
+        <article className="stat-card">
+          <div className="stat-card-heading">
+            <span>Overdue tasks</span>
+          </div>
+          <strong>{loading ? "—" : overdueCount}</strong>
+        </article>
       </section>
 
       {/* Task List */}
@@ -210,7 +228,6 @@ export default function Tasks() {
           </span>
         </div>
 
-        {/* Search and Filters */}
         <div className="filter-bar">
           <label className="search-field">
             <span aria-hidden="true">⌕</span>
@@ -225,9 +242,7 @@ export default function Tasks() {
 
           <select
             value={priorityFilter}
-            onChange={(event) =>
-              setPriorityFilter(event.target.value)
-            }
+            onChange={(event) => setPriorityFilter(event.target.value)}
             aria-label="Filter by priority"
           >
             <option value="All">All priorities</option>
@@ -238,9 +253,7 @@ export default function Tasks() {
 
           <select
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value)
-            }
+            onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filter by status"
           >
             <option value="All">All statuses</option>
