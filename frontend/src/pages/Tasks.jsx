@@ -97,6 +97,10 @@ export default function Tasks() {
 
   const pendingCount = tasks.length - completedCount;
 
+  const completionRate = tasks.length
+    ? Math.round((completedCount / tasks.length) * 100)
+    : 0;
+
   // Search, filtering and sorting
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -183,6 +187,13 @@ export default function Tasks() {
             <span>Pending</span>
           </div>
           <strong>{loading ? "—" : pendingCount}</strong>
+        </article>
+
+        <article className="stat-card">
+          <div className="stat-card-heading">
+            <span>Completion rate</span>
+          </div>
+          <strong>{loading ? "—" : `${completionRate}%`}</strong>
         </article>
       </section>
 
