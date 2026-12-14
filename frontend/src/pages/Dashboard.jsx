@@ -1,11 +1,8 @@
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import ProjectCard from "../components/ProjectCard";
-import {
-  EmptyState,
-  ErrorMessage,
-  LoadingState
-} from "../components/Feedback";
+import { EmptyState, ErrorMessage, LoadingState } from "../components/Feedback";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage, projectApi } from "../services/api";
 
@@ -25,10 +22,7 @@ export default function Dashboard() {
       .catch((requestError) => {
         if (active) {
           setError(
-            getErrorMessage(
-              requestError,
-              "Could not load your projects."
-            )
+            getErrorMessage(requestError, "Could not load your projects.")
           );
         }
       })
@@ -45,30 +39,32 @@ export default function Dashboard() {
     {
       label: "Total projects",
       value: projects.length,
-      mark: "▦"
+      mark: "▦",
     },
     {
       label: "Draft projects",
-      value: projects.filter(
-        (project) => project.status === "Draft"
-      ).length,
-      mark: "◷"
+      value: projects.filter((project) => project.status === "Draft").length,
+      mark: "◷",
     },
     {
       label: "In progress",
-      value: projects.filter(
-        (project) => project.status === "In Progress"
-      ).length,
-      mark: "↗"
+      value: projects.filter((project) => project.status === "In Progress").length,
+      mark: "↗",
     },
     {
       label: "Completed",
-      value: projects.filter(
-        (project) => project.status === "Completed"
-      ).length,
-      mark: "✓"
-    }
+      value: projects.filter((project) => project.status === "Completed").length,
+      mark: "✓",
+    },
   ];
+
+  // Calculate project completion percentage
+  const completionRate = projects.length
+    ? Math.round(
+        (projects.filter((project) => project.status === "Completed").length /
+          projects.length) * 100
+      )
+    : 0;
 
   return (
     <>
@@ -76,50 +72,69 @@ export default function Dashboard() {
       <section className="welcome-row">
         <div>
           <p className="eyebrow">YOUR WORKSPACE</p>
-
           <h1>
-            Welcome back,{" "}
-            {user?.name?.split(" ")[0] || "Developer"}
+            Welcome back, {user?.name?.split(" ")[0] || "Developer"}
           </h1>
-
           <p className="page-subtitle">
             Turn your ideas into structured software projects.
           </p>
         </div>
 
-        <Link
-          className="button button-primary"
-          to="/projects/new"
-        >
-          <span aria-hidden="true">+</span>
-          Create new project
+        <Link className="button button-primary" to="/projects/new">
+          <span aria-hidden="true">+</span> Create new project
         </Link>
       </section>
 
       <ErrorMessage>{error}</ErrorMessage>
 
       {/* Project Statistics */}
-      <section
-        className="stats-grid"
-        aria-label="Project statistics"
-      >
+      <section className="stats-grid" aria-label="Project statistics">
         {stats.map((stat) => (
-          <article
-            className="stat-card"
-            key={stat.label}
-          >
+          <article className="stat-card" key={stat.label}>
             <div className="stat-card-heading">
               <span>{stat.label}</span>
-              <span className="stat-mark">
-                {stat.mark}
-              </span>
+              <span className="stat-mark">{stat.mark}</span>
             </div>
 
-            <strong>
-              {loading ? "—" : stat.value}
-            </strong>
+            <strong>{loading ? "—" : stat.value}</strong>
           </article>
         ))}
+      </section>
+
+      {/* Project Completion Rate */}
+      <section className="content-section">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">PERFORMANCE</p>
+            <h2>Project completion rate</h2>
+          </div>
+
+          <strong className="completion-percentage">
+            {loading ? "—" : `${completionRate}%`}
+          </strong>
+        </div>
+
+        <div
+          className="progress-track"
+          role="progressbar"
+          aria-label="Project completion rate"
+          aria-valuenow={loading ? 0 : completionRate}
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            className="progress-fill"
+            style={{
+              width: loading ? "0%" : `${completionRate}%`,
+            }}
+          />
+        </div>
+
+        <p className="muted-text">
+          {loading
+            ? "Calculating project progress..."
+            : `${projects.filter((project) => project.status === "Completed").length} out of ${projects.length} projects completed.`}
+        </p>
       </section>
 
       {/* Recent Projects */}
@@ -130,12 +145,8 @@ export default function Dashboard() {
             <h2>Recent projects</h2>
           </div>
 
-          <Link
-            className="text-link"
-            to="/projects"
-          >
-            View all projects
-            <span aria-hidden="true">→</span>
+          <Link className="text-link" to="/projects">
+            View all projects <span aria-hidden="true">→</span>
           </Link>
         </div>
 
@@ -146,10 +157,7 @@ export default function Dashboard() {
             title="No projects yet."
             description="Create your first project to start shaping your development roadmap."
             action={
-              <Link
-                className="button button-primary"
-                to="/projects/new"
-              >
+              <Link className="button button-primary" to="/projects/new">
                 Create your first project
               </Link>
             }
@@ -157,14 +165,28 @@ export default function Dashboard() {
         ) : (
           <div className="project-grid">
             {projects.slice(0, 3).map((project) => (
-              <ProjectCard
-                key={project._id}
-                project={project}
-              />
+              <ProjectCard key={project._id} project={project} />
             ))}
           </div>
         )}
       </section>
+
+      {/* AI Builder Banner */}
+      <section className="builder-banner">
+        <div className="builder-symbol">&lt;/&gt;</div>
+
+        <div>
+          <p className="eyebrow">ON THE ROADMAP</p>
+          <h2>AI Project Builder</h2>
+          <p>
+            Turn a product idea into requirements, architecture, and a
+            development plan. AI generation is not enabled yet.
+          </p>
+        </div>
+
+        <span className="coming-soon">Coming soon</span>
+      </section>
     </>
   );
 }
+```
