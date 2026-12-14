@@ -16,6 +16,7 @@ export default function Tasks() {
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [sortOrder, setSortOrder] = useState("priority");
 
   async function loadTasks() {
     setLoading(true);
@@ -96,11 +97,11 @@ export default function Tasks() {
 
   const pendingCount = tasks.length - completedCount;
 
-  // Search and filtering
+  // Search, filtering and sorting
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return tasks.filter((task) => {
+    const filtered = tasks.filter((task) => {
       const matchesSearch =
         !query ||
         `${task.title || ""} ${task.projectName || ""}`
@@ -109,7 +110,7 @@ export default function Tasks() {
 
       const matchesPriority =
         priorityFilter === "All" ||
-        task.priority === priorityFilter;
+        (task.priority || "Medium") === priorityFilter;
 
       const matchesStatus =
         statusFilter === "All" ||
@@ -118,7 +119,27 @@ export default function Tasks() {
 
       return matchesSearch && matchesPriority && matchesStatus;
     });
-  }, [tasks, search, priorityFilter, statusFilter]);
+
+    const priorityOrder = {
+      High: 1,
+      Medium: 2,
+      Low: 3,
+    };
+
+    return [...filtered].sort((a, b) => {
+      if (sortOrder === "priority") {
+        return (
+          (priorityOrder[a.priority || "Medium"] || 2) -
+          (priorityOrder[b.priority || "Medium"] || 2)
+        );
+      }
+
+      return (
+        new Date(b.createdAt || 0) -
+        new Date(a.createdAt || 0)
+      );
+    });
+  }, [tasks, search, priorityFilter, statusFilter, sortOrder]);
 
   return (
     <>
@@ -215,6 +236,15 @@ export default function Tasks() {
             <option value="Pending">Pending</option>
             <option value="Completed">Completed</option>
           </select>
+
+          <select
+            value={sortOrder}
+            onChange={(event) => setSortOrder(event.target.value)}
+            aria-label="Sort tasks"
+          >
+            <option value="priority">High priority first</option>
+            <option value="recent">Newest first</option>
+          </select>
         </div>
 
         {loading ? (
@@ -247,4 +277,3 @@ export default function Tasks() {
     </>
   );
 }
-```
