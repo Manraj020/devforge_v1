@@ -14,6 +14,17 @@ const taskSchema = new mongoose.Schema(
             required: true
         },
 
+        priority: {
+            type: String,
+            enum: ["Low", "Medium", "High"],
+            default: "Medium"
+        },
+
+        dueDate: {
+            type: Date,
+            default: null
+        },
+
         completed: {
             type: Boolean,
             default: false

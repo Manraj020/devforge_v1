@@ -1,12 +1,12 @@
+
 const Task = require("../models/Task");
 const Project = require("../models/Project");
+
+// Update project progress based on completed tasks
 const updateProjectProgress = async (projectId) => {
-    const tasks = await Task.find({
-        project: projectId
-    });
+    const tasks = await Task.find({ project: projectId });
 
     const totalTasks = tasks.length;
-
     let progress = 0;
 
     if (totalTasks > 0) {
@@ -34,12 +34,20 @@ const updateProjectProgress = async (projectId) => {
         status
     });
 };
+
+
 // Create task
 const createTask = async (req, res) => {
     try {
-        const { title, category, projectId } = req.body;
+        const {
+            title,
+            category,
+            projectId,
+            priority,
+            dueDate
+        } = req.body;
 
-        // Check that project belongs to logged-in user
+        // Check project ownership
         const project = await Project.findOne({
             _id: projectId,
             owner: req.user.userId
@@ -55,10 +63,14 @@ const createTask = async (req, res) => {
         const task = await Task.create({
             title,
             category,
+            priority: priority || "Medium",
+            dueDate: dueDate || null,
             project: projectId,
             owner: req.user.userId
         });
+
         await updateProjectProgress(projectId);
+
         res.status(201).json({
             success: true,
             message: "Task created successfully",
@@ -80,7 +92,6 @@ const getTasks = async (req, res) => {
     try {
         const { projectId } = req.params;
 
-        // Make sure project belongs to user
         const project = await Project.findOne({
             _id: projectId,
             owner: req.user.userId
@@ -96,7 +107,7 @@ const getTasks = async (req, res) => {
         const tasks = await Task.find({
             project: projectId,
             owner: req.user.userId
-        });
+        }).sort({ dueDate: 1 });
 
         res.status(200).json({
             success: true,
@@ -117,12 +128,28 @@ const getTasks = async (req, res) => {
 // Update task
 const updateTask = async (req, res) => {
     try {
+        const allowedFields = [
+            "title",
+            "category",
+            "priority",
+            "dueDate",
+            "completed"
+        ];
+
+        const updates = {};
+
+        allowedFields.forEach(field => {
+            if (req.body[field] !== undefined) {
+                updates[field] = req.body[field];
+            }
+        });
+
         const task = await Task.findOneAndUpdate(
             {
                 _id: req.params.id,
                 owner: req.user.userId
             },
-            req.body,
+            updates,
             {
                 new: true,
                 runValidators: true
@@ -135,6 +162,7 @@ const updateTask = async (req, res) => {
                 message: "Task not found"
             });
         }
+
         await updateProjectProgress(task.project);
 
         res.status(200).json({
@@ -167,6 +195,7 @@ const deleteTask = async (req, res) => {
                 message: "Task not found"
             });
         }
+
         await updateProjectProgress(task.project);
 
         res.status(200).json({
@@ -190,3 +219,4 @@ module.exports = {
     updateTask,
     deleteTask
 };
+```
