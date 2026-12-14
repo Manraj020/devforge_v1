@@ -16,6 +16,7 @@ export default function Tasks() {
   const [search, setSearch] = useState("");
   const [priorityFilter, setPriorityFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [overdueFilter, setOverdueFilter] = useState("All");
   const [sortOrder, setSortOrder] = useState("priority");
 
   async function loadTasks() {
@@ -101,14 +102,14 @@ export default function Tasks() {
     ? Math.round((completedCount / tasks.length) * 100)
     : 0;
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
   const overdueCount = tasks.filter((task) => {
     if (task.completed || !task.dueDate) return false;
 
     const dueDate = new Date(task.dueDate);
+    const today = new Date();
+
     dueDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
 
     return dueDate < today;
   }).length;
@@ -116,6 +117,9 @@ export default function Tasks() {
   // Search, filtering and sorting
   const filteredTasks = useMemo(() => {
     const query = search.trim().toLowerCase();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
     const filtered = tasks.filter((task) => {
       const matchesSearch =
@@ -133,7 +137,25 @@ export default function Tasks() {
         (statusFilter === "Completed" && task.completed) ||
         (statusFilter === "Pending" && !task.completed);
 
-      return matchesSearch && matchesPriority && matchesStatus;
+      let isOverdue = false;
+
+      if (task.dueDate && !task.completed) {
+        const dueDate = new Date(task.dueDate);
+        dueDate.setHours(0, 0, 0, 0);
+        isOverdue = dueDate < today;
+      }
+
+      const matchesOverdue =
+        overdueFilter === "All" ||
+        (overdueFilter === "Overdue" && isOverdue) ||
+        (overdueFilter === "Not overdue" && !isOverdue);
+
+      return (
+        matchesSearch &&
+        matchesPriority &&
+        matchesStatus &&
+        matchesOverdue
+      );
     });
 
     const priorityOrder = {
@@ -155,7 +177,14 @@ export default function Tasks() {
         new Date(a.createdAt || 0)
       );
     });
-  }, [tasks, search, priorityFilter, statusFilter, sortOrder]);
+  }, [
+    tasks,
+    search,
+    priorityFilter,
+    statusFilter,
+    overdueFilter,
+    sortOrder,
+  ]);
 
   return (
     <>
@@ -228,6 +257,7 @@ export default function Tasks() {
           </span>
         </div>
 
+        {/* Search and Filters */}
         <div className="filter-bar">
           <label className="search-field">
             <span aria-hidden="true">⌕</span>
@@ -259,6 +289,16 @@ export default function Tasks() {
             <option value="All">All statuses</option>
             <option value="Pending">Pending</option>
             <option value="Completed">Completed</option>
+          </select>
+
+          <select
+            value={overdueFilter}
+            onChange={(event) => setOverdueFilter(event.target.value)}
+            aria-label="Filter by due date"
+          >
+            <option value="All">All due dates</option>
+            <option value="Overdue">Overdue only</option>
+            <option value="Not overdue">Not overdue</option>
           </select>
 
           <select
