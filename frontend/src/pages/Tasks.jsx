@@ -91,6 +91,15 @@ export default function Tasks() {
     }
   }
 
+  // Reset all filters
+  function clearFilters() {
+    setSearch("");
+    setPriorityFilter("All");
+    setStatusFilter("All");
+    setOverdueFilter("All");
+    setSortOrder("priority");
+  }
+
   // Task statistics
   const completedCount = tasks.filter(
     (task) => task.completed
@@ -309,6 +318,14 @@ export default function Tasks() {
             <option value="priority">High priority first</option>
             <option value="recent">Newest first</option>
           </select>
+
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={clearFilters}
+          >
+            Clear Filters
+          </button>
         </div>
 
         {loading ? (
